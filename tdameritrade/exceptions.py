@@ -9,6 +9,9 @@ def handle_error_response(resp):
         500: ServerError,
         403: Forbidden,
         404: NotFound,
+        502: ServerError,
+        503: ServerError,
+        504: ServerError,
         -1: TDAAPIError,
     }
 
@@ -17,8 +20,8 @@ def handle_error_response(resp):
         data = json.loads(body)
         message = data.get("error", body)
     except Exception:
-        raise codes[resp.status_code](resp)
-    raise codes[resp.status_code](
+        raise codes.get(resp.status_code, TDAAPIError)(resp)
+    raise codes.get(resp.status_code, TDAAPIError)(
         message=message, code=resp.status_code, data=data, response=resp
     )
 
